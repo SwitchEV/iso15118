@@ -26,8 +26,8 @@ def _set(set_id, *modes):
 @pytest.mark.parametrize(
     "offered, wanted, picked",
     [
-        ([SCHEDULED, DYNAMIC], None, DYNAMIC),  # unset: the last offered mode
-        ([DYNAMIC, SCHEDULED], None, SCHEDULED),
+        ([SCHEDULED, DYNAMIC], None, DYNAMIC),  # unset: Dynamic when offered
+        ([DYNAMIC, SCHEDULED], None, DYNAMIC),
         ([SCHEDULED], None, SCHEDULED),
         ([SCHEDULED, DYNAMIC], SCHEDULED, SCHEDULED),  # the knob forces it
         ([DYNAMIC], SCHEDULED, None),  # not offered: no silent fallback
@@ -65,6 +65,6 @@ async def test_ev_selects_the_parameter_set_offering_the_mode(wanted, set_id):
 def test_force_takes_the_wanted_mode_even_when_not_offered():
     assert pick_control_mode([DYNAMIC], SCHEDULED, force=True) == SCHEDULED
     assert pick_control_mode([], SCHEDULED, force=True) == SCHEDULED
-    assert pick_control_mode([DYNAMIC, SCHEDULED], None, force=True) == SCHEDULED
+    assert pick_control_mode([DYNAMIC, SCHEDULED], None, force=True) == DYNAMIC
     assert EVCCConfig().force_control_mode is False
     assert EVCCConfig(forceControlMode=True).force_control_mode is True

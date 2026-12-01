@@ -22,7 +22,8 @@ def pick_control_mode(
 
     `wanted` is the EV config's controlMode. Set, the EV takes that mode and no
     other: a test that asks for Scheduled must not quietly run Dynamic. Unset,
-    the last offered mode, as before this setting existed.
+    Dynamic when the SECC offers it, else the last offered mode: some SECCs offer
+    both but complete ScheduleExchange only in Dynamic.
 
     `force` (config forceControlMode, conformance probes only) takes `wanted`
     even when the SECC does not offer it, to see how the SECC answers.
@@ -33,4 +34,4 @@ def pick_control_mode(
         return None
     if wanted is not None:
         return wanted if wanted in offered else None
-    return offered[-1]
+    return ControlMode.DYNAMIC if ControlMode.DYNAMIC in offered else offered[-1]
