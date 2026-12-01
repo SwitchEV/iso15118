@@ -6,7 +6,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
-from iso15118.shared.security import CertPath, get_ssl_context
+from iso15118.shared.security import CertPath, get_ssl_context, pki_file
 from iso15118.shared.settings import SettingKey, shared_settings
 
 
@@ -48,14 +48,10 @@ def test_iso20_needs_tls_1_3_to_change_anything(pki):
     assert get_ssl_context(False, iso20=True) is not None
 
 
-def test_iso20_reads_the_iso20_pki_folder(pki):
-    from iso15118.shared.security import pki_file
-
-    assert (
-        pki_file(CertPath.V2G_ROOT_PEM, False)
-        == f"{pki}/iso15118_2/certs/v2gRootCACert.pem"
-    )
-    assert (
-        pki_file(CertPath.V2G_ROOT_PEM, True)
-        == f"{pki}/iso15118_20/certs/v2gRootCACert.pem"
-    )
+def test_iso20_reads_the_iso20_pki_folder_else_the_iso2_one(tmp_path, monkeypatch):
+    monkeypatch.setitem(shared_settings, SettingKey.PKI_PATH, f"{tmp_path}/")
+    path = f"{tmp_path}/iso15118_2/certs/seccLeafCert.der"
+    assert pki_file(path, False) == path
+    assert pki_file(path, True) == path  # no iso15118_20 folder: the -2 file
+    (tmp_path / "iso15118_20").mkdir()
+    assert pki_file(path, True) == f"{tmp_path}/iso15118_20/certs/seccLeafCert.der"

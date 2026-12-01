@@ -101,16 +101,19 @@ def get_random_bytes(nbytes: int) -> bytes:
 
 
 def pki_file(path: str, iso20: bool) -> str:
-    """The same file in the ISO 15118-20 test PKI (create_certs.sh -v iso-20)."""
+    """The same file in the ISO 15118-20 PKI (create_certs.sh -v iso-20).
+
+    Without an iso15118_20 folder the -2 file is used, so an EVCC or SECC that
+    has only -2 certificates keeps TLS and Plug & Charge on -20 (the SECC does
+    not fall back to plain TCP, the EVCC does not fall back to EIM).
+    """
     if not iso20:
         return path
+    root = os.path.join(str(shared_settings[SettingKey.PKI_PATH]), "iso15118_20")
+    if not os.path.isdir(root):
+        return path
     folder, name = os.path.split(path)  # <PKI_PATH>/iso15118_2/<certs|...>, name
-    return os.path.join(
-        str(shared_settings[SettingKey.PKI_PATH]),
-        "iso15118_20",
-        os.path.basename(folder),
-        name,
-    )
+    return os.path.join(root, os.path.basename(folder), name)
 
 
 def get_ssl_context(server_side: bool, iso20: bool = False) -> Optional[SSLContext]:
