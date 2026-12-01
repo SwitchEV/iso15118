@@ -16,9 +16,9 @@ SCHEDULED, DYNAMIC = ControlMode.SCHEDULED, ControlMode.DYNAMIC
 
 def _set(set_id, *modes):
     return ParameterSet(
-        ParameterSetID=set_id,
-        Parameter=[
-            Parameter(Name=ParameterName.CONTROL_MODE, intValue=int(m)) for m in modes
+        id=set_id,
+        parameters=[
+            Parameter(name=ParameterName.CONTROL_MODE, int_value=int(m)) for m in modes
         ],
     )
 

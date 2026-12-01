@@ -560,7 +560,7 @@ class CommunicationSessionHandler:
                 elif isinstance(notification, ReceiveTimeoutNotification):
                     try:
                         await self.restart_sdp(False)
-                    except SDPFailedError as exc:
+                    except SDPFailedError:
                         logger.debug("SDP cycle exhausted, starting new cycle")
                         await self.restart_sdp(True)
                 elif isinstance(notification, StopNotification):

@@ -1861,7 +1861,8 @@ class MeteringConfirmation(DCChargeLoop):
         msg = self.check_msg_v20(message, MeteringConfirmationRes)
         if not msg:
             return
-        logger.info(f"MeteringConfirmationRes: {msg.response_code}")
+        res = cast(MeteringConfirmationRes, msg)
+        logger.info(f"MeteringConfirmationRes: {res.response_code}")
         await self.next_charge_loop_req(next_state=DCChargeLoop)
 
 

@@ -147,7 +147,7 @@ def get_ssl_context(server_side: bool, iso20: bool = False) -> Optional[SSLConte
          as well as read the password.
     """
 
-    iso20 = iso20 and shared_settings[SettingKey.ENABLE_TLS_1_3]
+    iso20 = iso20 and bool(shared_settings[SettingKey.ENABLE_TLS_1_3])
     if shared_settings[SettingKey.ENABLE_TLS_1_3]:
         ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS)
     else:
@@ -254,7 +254,7 @@ def get_ssl_context(server_side: bool, iso20: bool = False) -> Optional[SSLConte
     ssl_context.set_ecdh_curve("secp521r1" if iso20 else "prime256v1")
     if shared_settings.get(SettingKey.TLS_KEYLOG):
         # Test benches only: with these keys anyone can read the session.
-        ssl_context.keylog_filename = shared_settings[SettingKey.TLS_KEYLOG]
+        ssl_context.keylog_filename = str(shared_settings[SettingKey.TLS_KEYLOG])
         logger.warning(f"TLS session keys are written to {ssl_context.keylog_filename}")
 
     return ssl_context

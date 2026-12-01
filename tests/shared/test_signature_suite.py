@@ -15,11 +15,12 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
 from iso15118.shared.exi_codec import EXI
+from iso15118.shared.iexi_codec import IEXICodec
 from iso15118.shared.security import create_signature, verify_signature
 from iso15118.shared.settings import SettingKey, shared_settings
 
 
-class JsonCodec:
+class JsonCodec(IEXICodec):
     """Deterministic bytes in place of EXI."""
 
     def encode(self, message: str, namespace: str) -> bytes:

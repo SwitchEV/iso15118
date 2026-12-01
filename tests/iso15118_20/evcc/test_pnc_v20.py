@@ -6,6 +6,7 @@ The EXI codec is a JSON stand-in (no Java needed).
 
 import datetime
 import time
+from typing import cast
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -153,7 +154,7 @@ def _signed(message, element, files):
 async def test_pnc_authorization_uses_the_iso20_tree_and_sha512(pki, session):
     state = AuthorizationSetup(session)
     await state.process_message(_setup_res([AuthEnum.PNC, AuthEnum.EIM]))
-    auth_req = state.message
+    auth_req = cast(AuthorizationReq, state.message)
     assert auth_req.selected_auth_service == AuthEnum.PNC
     chain = auth_req.pnc_params.contract_cert_chain
     assert chain.certificate == pki["contractLeafCert.der"]
@@ -172,9 +173,10 @@ async def test_no_iso20_contract_files_falls_back_to_eim(pki, session, tmp_path)
     (tmp_path / "iso15118_20" / "certs" / "contractLeafCert.der").unlink()
     state = AuthorizationSetup(session)
     await state.process_message(_setup_res([AuthEnum.PNC, AuthEnum.EIM]))
-    assert state.message.selected_auth_service == AuthEnum.EIM
-    assert state.message.pnc_params is None
-    assert state.message.header.signature is None
+    auth_req = cast(AuthorizationReq, state.message)
+    assert auth_req.selected_auth_service == AuthEnum.EIM
+    assert auth_req.pnc_params is None
+    assert auth_req.header.signature is None
 
 
 def _loop_res(notification=None, meter=True):
