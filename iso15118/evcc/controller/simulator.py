@@ -750,11 +750,12 @@ class SimEVController(EVControllerInterface):
 
     async def get_present_voltage(self) -> RationalNumber:
         """Overrides EVControllerInterface.get_present_voltage()."""
-        return RationalNumber(exponent=3, value=20)
+        # 500 V, the DIN SPEC 70121 and ISO 15118-2 dc_target_voltage above
+        return RationalNumber(exponent=1, value=50)
 
     async def get_target_voltage(self) -> RationalNumber:
         """Overrides EVControllerInterface.get_target_voltage()."""
-        return RationalNumber(exponent=3, value=20)
+        return RationalNumber(exponent=1, value=50)
 
     async def enable_charging(self, enabled: bool) -> None:
         """Overrides EVControllerInterface.enable_charging()."""
