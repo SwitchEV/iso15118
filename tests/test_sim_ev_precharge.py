@@ -5,8 +5,9 @@ import pytest
 
 from iso15118.evcc import EVCCConfig
 from iso15118.evcc.controller.simulator import PRECHARGE_TIME_LIMIT, SimEVController
+from iso15118.secc.controller.simulator import SimEVSEController
 from iso15118.shared.messages.datatypes import PVEVSEPresentVoltage
-from iso15118.shared.messages.enums import UnitSymbol
+from iso15118.shared.messages.enums import Protocol, UnitSymbol
 from iso15118.shared.messages.iso15118_20.common_types import RationalNumber
 
 EV_VOLTAGE = 450
@@ -80,3 +81,24 @@ async def test_next_precharge_starts_a_new_clock(ev, clock):
     # The next session precharges much later; its clock starts afresh.
     clock.return_value += 600
     assert not await ev.is_precharged(volts(84))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "protocol",
+    [Protocol.DIN_SPEC_70121, Protocol.ISO_15118_2, Protocol.ISO_15118_20_DC],
+)
+async def test_stock_pair_precharges_within_tolerance(protocol, caplog):
+    # The stock simulators as the PreCharge states drive them: the SECC gets
+    # the EV target voltage, the EV checks the EVSE present voltage it reports.
+    ev = SimEVController(EVCCConfig())
+    evse = SimEVSEController()
+    if protocol == Protocol.ISO_15118_20_DC:
+        target = (await ev.get_target_voltage()).get_decimal_value()
+    else:
+        params = await ev.get_dc_charge_params()
+        target = params.dc_target_voltage.get_decimal_value()
+    await evse.send_charging_command(target, 0, is_precharge=True)
+    with caplog.at_level(logging.WARNING):
+        assert await ev.is_precharged(await evse.get_evse_present_voltage(protocol))
+    assert "Precharge not complete" not in caplog.text
