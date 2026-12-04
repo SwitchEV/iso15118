@@ -50,6 +50,15 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_VERTEX_SERVICE_ACCOUNT }}
 
+      # Labels each Claude call in Google's billing export (app, org, repo), so Vertex cost
+      # can be grouped per workflow and repo. Allowed: lowercase, digits, _ and -.
+      - name: Cost labels for Vertex billing
+        run: |
+          repo=$(printf '%s' "${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_-' '-' | cut -c1-63)
+          org=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          labels=$(printf '{"app":"claude-mention","gh_org":"%s","repo":"%s"}' "$org" "$repo" | base64 -w0)
+          echo "ANTHROPIC_CUSTOM_HEADERS=X-Vertex-AI-Labels: $labels" >> "$GITHUB_ENV"
+
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@f3b070c88125d33dbae5653df5f143101d4ea9dc  # v1.0.276
